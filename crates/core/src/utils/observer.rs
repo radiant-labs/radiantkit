@@ -238,7 +238,7 @@ mod test {
 
     #[test]
     fn subscription() {
-        let o: Observer<Arc<dyn Fn(u32) -> ()>> = Observer::new();
+        let o: Observer<Arc<dyn Fn(u32) -> () + Send + Sync>> = Observer::new();
         let s1_state = Arc::new(AtomicU32::new(0));
         let s2_state = Arc::new(AtomicU32::new(0));
 
@@ -272,7 +272,7 @@ mod test {
 
     #[test]
     fn multi_threading() {
-        let o: Observer<Arc<dyn Fn(u32) -> ()>> = Observer::new();
+        let o: Observer<Arc<dyn Fn(u32) -> () + Send + Sync>> = Observer::new();
 
         let s1_state = Arc::new(AtomicU32::new(0));
         let a = s1_state.clone();
