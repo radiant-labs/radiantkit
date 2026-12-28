@@ -27,11 +27,20 @@ use std::sync::Arc;
 /// **Important note**: since [AtomicRef::update] may call provided function multiple times (in
 /// scenarios, when another thread intercepted update with its own update call), provided function
 /// should be idempotent and preferably quick to execute.
+///
+/// `AtomicRef<T>` is only `Send` and `Sync` when `T` is, because it hands out `Arc<T>` clones:
+/// ```compile_fail
+/// use std::rc::Rc;
+/// use radiantkit_core::utils::atomic::AtomicRef;
+/// fn assert_send<T: Send>(_: &T) {}
+/// let atom = AtomicRef::new(Rc::new(1u32));
+/// assert_send(&atom);
+/// ```
 #[repr(transparent)]
 pub struct AtomicRef<T>(AtomicPtr<T>);
 
-unsafe impl<T> Send for AtomicRef<T> {}
-unsafe impl<T> Sync for AtomicRef<T> {}
+unsafe impl<T: Send + Sync> Send for AtomicRef<T> {}
+unsafe impl<T: Send + Sync> Sync for AtomicRef<T> {}
 
 impl<T> AtomicRef<T> {
     /// Creates a new instance of [AtomicRef]. This call boxes provided `value` and allocates it
